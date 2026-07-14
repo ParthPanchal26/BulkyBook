@@ -4,7 +4,7 @@
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace BulkyBook.DataAccess.Migrations
+namespace BulkyBook.DataAccess.DataAccess.Migrations
 {
     /// <inheritdoc />
     public partial class SeedDataToProducts : Migration

@@ -1,7 +1,9 @@
 using BulkyBook.Business.Services.IServices;
 using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BulkyBookWeb.Areas.Customer.Controllers
 {
@@ -10,47 +12,52 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
     {
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
+        private readonly IShoppingCartService _shoppingCartService;
 
-        public HomeController(IProductService productService, ICategoryService categoryService)
+        public HomeController(IProductService productService, ICategoryService categoryService, IShoppingCartService shoppingCartService)
         {
             _productService = productService;
             _categoryService = categoryService;
+            _shoppingCartService = shoppingCartService;
         }
 
         public async Task<IActionResult> Index()
         {
             var products = await _productService.GetAllProductsAsync();
-            //var productsModel = products.Select(p =>
-            //    new Product
-            //    {
-            //        Id = p.Id,
-            //        Author = p.Author,
-            //        Category = p.Category,
-            //        CategoryId = p.CategoryId,
-            //        Description = p.Description,
-            //        ImageUrl = p.ImageUrl,
-            //        ISBN = p.ISBN,
-            //        ListPrice = p.ListPrice,
-            //        Price = p.Price,
-            //        Price100 = p.Price100,
-            //        Price50 = p.Price50,
-            //        Title = p.Title
-            //    }
-            //);
-
             return View(products);
         }
 
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(int productId)
         {
-            if (id == null || id <= 0) return View("Index");
-            var product = await _productService.GetProductByIdAsync(id.Value);
-            return View(product);
+            var product = await _productService.GetProductByIdAsync(productId);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            ShoppingCart cart = new()
+            {
+                Product = product,
+                Count = 1,
+                ProductId = productId
+            };
+            return View(cart);
         }
 
-        public IActionResult Privacy()
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> Details(ShoppingCart shoppingCart)
         {
-            return View();
+            var claimsIdentity = (ClaimsIdentity)User.Identity;
+            var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            shoppingCart.ApplicationUserId = userId;
+            await _shoppingCartService.AddToCartAsync(shoppingCart);
+
+            return RedirectToAction("Details", new { productId = shoppingCart.ProductId });
         }
 
     }

@@ -1,0 +1,24 @@
+@using BulkyBook.Models
+@using Microsoft.AspNetCore.Identity
+
+@inject SignInManager<ApplicationUser> signInManager
+@inject UserManager<ApplicationUser> userManager
+
+@if (signInManager.IsSignedIn(User))
+{
+    <div class="d-flex gap-3 align-items-center">
+        <p class="mb-0 text-white-50 small fw-semibold">
+            <i class="bi bi-person-circle me-1"></i>
+            @userManager.GetUserName(User)
+            </p>
+
+        <form method="post" asp-area="Identity" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="btn btn-sm fw-semibold text-danger border-danger">Logout</button>
+        </form>
+    </div>
+}
+else
+{
+    <a class="text-white-50 text-decoration-none small fw-medium nav-link-hover" asp-area="Identity" asp-controller="Account" asp-action="Register">Register</a>
+    <a class="btn btn-sm btn-accent fw-semibold" asp-area="Identity" asp-controller="Account" asp-action="Login">Login</a>
+}

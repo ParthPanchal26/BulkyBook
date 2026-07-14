@@ -17,7 +17,7 @@
                 <div class="col">
                     <div class="card h-100 border shadow-sm book-card">
                         
-                        <a asp-route-id="@product.Id" asp-controller="Home" asp-action="Details" class="text-decoration-none">
+                        <a asp-route-productId="@product.Id" asp-controller="Home" asp-action="Details" class="text-decoration-none">
                             <div style="aspect-ratio: 3/4; overflow: hidden;">
                                 
                                 @if (string.IsNullOrEmpty(product.ImageUrl))
@@ -52,8 +52,7 @@
                                         <small class="text-decoration-line-through text-muted ms-1">@product.ListPrice.ToString("c")</small>
                                     }
                                 </div>
-                                
-                                <a asp-route-id="@product.Id" asp-controller="Home" asp-action="Details" class="btn btn-sm btn-outline-dark">
+                                <a asp-route-productId="@product.Id" asp-controller="Home" asp-action="Details" class="btn btn-sm btn-outline-dark">
                                     View
                                 </a>
                             </div>

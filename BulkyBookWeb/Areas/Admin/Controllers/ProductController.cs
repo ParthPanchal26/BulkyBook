@@ -1,12 +1,15 @@
 ﻿using BulkyBook.Business.Services.IServices;
 using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
+using BulkyBook.Utility;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BulkyBookWeb.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = SD.RoleAdmin)]
     public class ProductController : Controller
     {
         private readonly IProductService _productService;
@@ -21,7 +24,7 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
         }
 
         #region GET
-
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             //var products = await _productService.GetAllProductsAsync();
@@ -132,7 +135,7 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
         #endregion
 
         #region API_Calls
-
+        [AllowAnonymous]
         public async Task<IActionResult> GetAllProducts()
         {
             var products = await _productService.GetAllProductsAsync();

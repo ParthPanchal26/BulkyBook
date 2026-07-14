@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace BulkyBook.DataAccess.Migrations
+namespace BulkyBook.DataAccess.DataAccess.Migrations
 {
     /// <inheritdoc />
     public partial class Addnewcolumndisplayorder : Migration
