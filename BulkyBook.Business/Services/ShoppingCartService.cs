@@ -1,6 +1,7 @@
 ﻿using BulkyBook.Business.Services.IServices;
 using BulkyBook.DataAccess.Data;
 using BulkyBook.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -59,7 +60,7 @@ namespace BulkyBook.Business.Services
 
         public async Task<IEnumerable<ShoppingCart>> GetUserCartItemsAsync(string userId)
         {
-            return await _applicationDbContext.ShoppingCarts.Where(c => c.ApplicationUserId == userId).ToListAsync();
+            return await _applicationDbContext.ShoppingCarts.Include(s => s.Product).Where(c => c.ApplicationUserId == userId).ToListAsync();
         }
 
         public async Task UpdateCartAsync(ShoppingCart cart)

@@ -55,7 +55,9 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
             shoppingCart.ApplicationUserId = userId;
-            await _shoppingCartService.AddToCartAsync(shoppingCart);
+            var cart = await _shoppingCartService.AddToCartAsync(shoppingCart);
+
+            TempData["success"] = "Product added to cart";
 
             return RedirectToAction("Details", new { productId = shoppingCart.ProductId });
         }
