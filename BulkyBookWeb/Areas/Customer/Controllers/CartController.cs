@@ -2,6 +2,7 @@
 using BulkyBook.DataAccess.Data;
 using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
+using BulkyBook.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -15,11 +16,13 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
 
         private readonly IShoppingCartService _shoppingCartService;
         private readonly IApplicationUserService _applicationUserService;
+        private readonly IOrderService _orderService;
 
-        public CartController(IShoppingCartService shoppingCartService, IApplicationUserService applicationUserService)
+        public CartController(IShoppingCartService shoppingCartService, IApplicationUserService applicationUserService, IOrderService orderService)
         {
             _shoppingCartService = shoppingCartService;
             _applicationUserService = applicationUserService;
+            _orderService = orderService;
         }
 
         public async Task<IActionResult> Index()
@@ -53,6 +56,45 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             }
 
             return View(shoppingCart);
+        }
+
+        [HttpPost]
+        [ActionName("Index")]
+        public async Task<IActionResult> IndexPOST(ShoppingCartViewModel shoppingCart)
+        {
+            var claimsIdentity = (ClaimsIdentity)User.Identity;
+            var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var cartItems = await _shoppingCartService.GetUserCartItemsAsync(userId);
+
+            shoppingCart.ShoppingCartsList = cartItems;
+            shoppingCart.OrderHeader.OrderDate = DateTime.UtcNow;
+            shoppingCart.OrderHeader.ApplicationUserId = userId;
+
+            foreach (var cart in shoppingCart.ShoppingCartsList)
+            {
+                shoppingCart.OrderHeader.OrderTotal += (cart.Price * cart.Count);
+            }
+
+            shoppingCart.OrderHeader.OrderStatus = SD.StatusApproved;
+            
+            shoppingCart.OrderHeader.OrderDetails = shoppingCart.ShoppingCartsList.Select(cart => new OrderDetails
+            {
+                ProductId = cart.ProductId,
+                Price = cart.Price,
+                Count = cart.Count
+            }).ToList();
+
+            await _orderService.CreateOrderAsync(shoppingCart.OrderHeader);
+
+            return RedirectToAction("OrderConfirmation", new { id = shoppingCart.OrderHeader.Id });
+        }
+
+        public async Task<IActionResult> OrderConfirmation(int id)
+        {
+            return View(id);
         }
 
         public async Task<IActionResult> AddQuantity(int cartId)

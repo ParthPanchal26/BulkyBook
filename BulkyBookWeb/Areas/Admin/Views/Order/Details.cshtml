@@ -1,0 +1,273 @@
+﻿@model BulkyBook.Models.OrderHeader
+@using BulkyBook.Utility
+
+@{
+    var isCustomer = User.IsInRole(SD.RoleCustomer);
+    var containerClass = isCustomer ? "container my-4 pt-3" : "container-fluid py-4";
+}
+
+<div class="@containerClass">
+    <form method="post">
+
+        <input asp-for="@Model.Id" hidden />
+
+        <a asp-action="Index" class="text-decoration-none text-secondary small fw-medium d-inline-flex align-items-center gap-1 mb-3">
+            <i class="bi bi-arrow-left"></i> Back to orders
+        </a>
+
+        <div class="card border shadow-sm overflow-hidden">
+            <div class="card-header text-white py-3 px-4" style="background: linear-gradient(to right, #065f46, #282828, #191414);">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-receipt me-2"></i>Order #<span>@Model.Id</span>
+                </h5>
+                <p class="mb-0 small" style="color: #1DB954;">Placed on <span>@Model.OrderDate.ToShortDateString()</span></p>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-5">
+                    <!-- Left column: Shipping info -->
+                    <div class="col-lg-6">
+                        <h6 class="text-uppercase fw-semibold text-secondary mb-4" style="font-size: 0.7rem; letter-spacing: 0.1em;">
+                            Order Details
+                        </h6>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">Name</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input asp-for="@Model.Name" disabled type="text" class="form-control form-control-sm" />
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.Name" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">Phone</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input disabled asp-for="@Model.PhoneNumber" type="text" class="form-control form-control-sm" />
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.PhoneNumber" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">Address</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input disabled asp-for="@Model.StreetAddress" type="text" class="form-control form-control-sm" />
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.StreetAddress" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="StreetAddress" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">City</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input disabled asp-for="@Model.City" type="text" class="form-control form-control-sm" />
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.City" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="City" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">State</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input disabled asp-for="@Model.State" type="text" class="form-control form-control-sm" />
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.State" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="State" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">Zip Code</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input disabled asp-for="@Model.PostalCode" type="text" class="form-control form-control-sm" />
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.PostalCode" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">Email</label>
+                            <div class="col-8">
+                                @if (isCustomer)
+                                {
+                                    <input disabled asp-for="@Model.ApplicationUser.Email" type="text" class="form-control form-control-sm" />
+
+                                }
+                                else
+                                {
+                                    <input asp-for="@Model.ApplicationUser.Email" type="text" class="form-control form-control-sm" />
+                                    <span asp-validation-for="ApplicationUser.Email" class="text-danger small"></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <label class="col-4 col-form-label small fw-medium text-secondary">Order Date</label>
+                            <div class="col-8">
+                                <input value="@Model.OrderDate.ToShortDateString()" type="text" readonly class="form-control-plaintext form-control-sm" />
+                            </div>
+                        </div>
+
+                        @if (Model.OrderStatus != SD.StatusPending && Model.OrderStatus != SD.StatusApproved)
+                        {
+                            <div class="row g-2 mb-2">
+                                <label class="col-4 col-form-label small fw-medium text-secondary">Carrier</label>
+                                <div class="col-8">
+                                    @if (isCustomer)
+                                    {
+                                        <input disabled asp-for="@Model.Career" type="text" class="form-control form-control-sm" />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="@Model.Career" type="text" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Career" class="text-danger small"></span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2">
+                                <label class="col-4 col-form-label small fw-medium text-secondary">Tracking</label>
+                                <div class="col-8">
+                                    @if (isCustomer)
+                                    {
+                                        <input disabled asp-for="@Model.TrackingNumber" type="text" class="form-control form-control-sm" />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="@Model.TrackingNumber" type="text" class="form-control form-control-sm" />
+                                        <span asp-validation-for="TrackingNumber" class="text-danger small"></span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.ShippingDate != default(DateTime))
+                        {
+
+                            <div class="row g-2 mb-2">
+                                <label class="col-4 col-form-label small fw-medium text-secondary">Shipping Date</label>
+                                <div class="col-8">
+                                    @if (isCustomer)
+                                    {
+                                        <input disabled value="@Model.ShippingDate.ToShortDateString()" type="text" readonly class="form-control-plaintext form-control-sm" />
+                                    }
+                                    else
+                                    {
+                                        <input value="@Model.ShippingDate.ToShortDateString()" type="text" readonly class="form-control-plaintext form-control-sm" />
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (User.IsInRole(SD.RoleAdmin) || User.IsInRole(SD.RoleEmployee))
+                        {
+                            <button type="submit" class="btn btn-accent w-100 fw-semibold mt-3">
+                                Update Order Details
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Right column: Order summary -->
+                    <div class="col-lg-6">
+                        <h6 class="text-uppercase fw-semibold text-secondary mb-4" style="font-size: 0.7rem; letter-spacing: 0.1em;">
+                            Order Summary
+                        </h6>
+
+                        <span class="badge bg-dark mb-3">
+                            <i class="bi bi-info-circle me-1"></i> <span>@Model.OrderStatus</span>
+                        </span>
+
+                        <div class="border rounded overflow-hidden mb-4">
+
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                <div class="d-flex justify-content-between align-items-start p-3 border-bottom">
+                                    <div>
+                                        <p class="fw-medium small mb-0">@item.Product.Title</p>
+                                        <p class="text-secondary mb-0" style="font-size: 0.75rem;">
+                                            @item.Price.ToString("c") x @item.Count
+                                        </p>
+                                    </div>
+                                    <p class="fw-semibold small mb-0" style="color: #17A34A;">
+                                        @((@item.Price * @item.Count).ToString("c"))
+                                    </p>
+                                </div>
+                            }
+
+                            <div class="d-flex justify-content-between align-items-center p-3 text-white" style="background: linear-gradient(to right, #065f46, #282828, #191414);">
+                                <span class="fw-bold small text-uppercase">Total</span>
+                                <span class="fw-bold fs-5">@Model.OrderTotal.ToString("c")</span>
+                            </div>
+                        </div>
+
+                        @if (User.IsInRole(SD.RoleAdmin) || User.IsInRole(SD.RoleEmployee))
+                        {
+                            <div class="d-grid gap-2">
+                                @if (Model.OrderStatus == SD.StatusApproved)
+                                {
+                                    <button type="submit" asp-action="UpdateOrderStatus" asp-route-status="@SD.StatusInProcess" class="btn btn-accent fw-semibold">
+                                        Start Processing
+                                    </button>
+                                }
+
+                                @if (Model.OrderStatus == SD.StatusInProcess)
+                                {
+                                    <button type="submit" asp-action="UpdateOrderStatus" asp-route-status="@SD.StatusShipped" onclick="return validateInput()" class="btn btn-warning fw-semibold">
+                                        Ship Order
+                                    </button>
+                                }
+
+                                @if (Model.OrderStatus != SD.StatusRefunded && Model.OrderStatus != SD.StatusCancelled && Model.OrderStatus != SD.StatusShipped)
+                                {
+                                    <button type="submit" asp-action="UpdateOrderStatus" asp-route-status="@SD.StatusCancelled" class="btn btn-danger fw-semibold">
+                                        Cancel Order
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="_ValidationScriptsPartial"></script>
+}

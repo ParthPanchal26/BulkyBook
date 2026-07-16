@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace BulkyBook.Models
 {
@@ -15,6 +16,7 @@ namespace BulkyBook.Models
         public int OrderHeaderID { get; set; }
         [ForeignKey("OrderHeaderID")]
         [ValidateNever]
+        [JsonIgnore]
         public OrderHeader OrderHeader { get; set; }
 
         [Required]

@@ -59,7 +59,7 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
 
             TempData["success"] = "Product added to cart";
 
-            return RedirectToAction("Details", new { productId = shoppingCart.ProductId });
+            return RedirectToAction("Index");
         }
 
     }
