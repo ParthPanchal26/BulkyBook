@@ -1,6 +1,7 @@
 ﻿using BulkyBook.Business.Services.IServices;
 using BulkyBook.DataAccess.Data;
 using BulkyBook.Models;
+using BulkyBook.Models.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,11 @@ namespace BulkyBook.Business.Services
         public ApplicationUserService(ApplicationDbContext applicationDbContext)
         {
             _dbContext = applicationDbContext;
+        }
+
+        public async Task<IEnumerable<ApplicationUser>> GetAllUsersAsync()
+        {
+            return await _dbContext.ApplicationUsers.ToListAsync();
         }
 
         public async Task<ApplicationUser?> GetUserByIdAsync(string userId)

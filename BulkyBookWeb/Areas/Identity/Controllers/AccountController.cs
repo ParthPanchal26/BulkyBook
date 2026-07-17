@@ -41,6 +41,12 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
                 return View(model);
 
             var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+            
+            if(result.IsLockedOut)
+            {
+                ModelState.AddModelError("", "Your account has been locked! Contact to admin for help");
+                return View(model);
+            }
 
             if (!result.Succeeded)
             {
