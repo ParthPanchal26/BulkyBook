@@ -17,12 +17,19 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
         private readonly IShoppingCartService _shoppingCartService;
         private readonly IApplicationUserService _applicationUserService;
         private readonly IOrderService _orderService;
+        private readonly IEmailService _emailService;
 
-        public CartController(IShoppingCartService shoppingCartService, IApplicationUserService applicationUserService, IOrderService orderService)
+        public CartController(
+            IShoppingCartService shoppingCartService, 
+            IApplicationUserService applicationUserService, 
+            IOrderService orderService,
+            IEmailService emailService
+        )
         {
             _shoppingCartService = shoppingCartService;
             _applicationUserService = applicationUserService;
             _orderService = orderService;
+            _emailService = emailService;
         }
 
         private async Task updateCartSession()
@@ -100,6 +107,14 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             }).ToList();
 
             await _orderService.CreateOrderAsync(shoppingCart.OrderHeader);
+
+            var user = await _applicationUserService.GetUserByIdAsync(userId);
+
+            await _emailService.SendOrderConfirmationEmailAsync(
+                user.Email,
+                shoppingCart.OrderHeader.Id,
+                (decimal)shoppingCart.OrderHeader.OrderTotal
+            );
 
             return RedirectToAction("OrderConfirmation", new { id = shoppingCart.OrderHeader.Id });
         }
