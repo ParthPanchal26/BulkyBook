@@ -68,7 +68,14 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
             //}
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
                 return Redirect(returnUrl);
+            }
+
+            if (User.IsInRole(SD.RoleAdmin) || User.IsInRole(SD.RoleEmployee))
+            {
+                return RedirectToAction("Index", "Dashboard", new { Area = "Admin" });
+            }
 
             return RedirectToAction("Index", "Home", new { Area = "Customer" });
 
