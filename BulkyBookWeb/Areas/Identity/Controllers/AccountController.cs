@@ -1,9 +1,11 @@
-﻿using BulkyBook.Models;
+﻿using BulkyBook.Business.Services.IServices;
+using BulkyBook.Models;
 using BulkyBook.Models.ViewModels;
 using BulkyBook.Utility;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Security.Claims;
 
 namespace BulkyBookWeb.Areas.Identity.Controllers
 {
@@ -14,16 +16,19 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IShoppingCartService _shoppingCartService;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            RoleManager<IdentityRole> roleManager
+            RoleManager<IdentityRole> roleManager,
+            IShoppingCartService shoppingCartService
             )
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
+            _shoppingCartService = shoppingCartService;
         }
 
         public IActionResult Login(string? returnUrl = null)
@@ -41,8 +46,8 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
                 return View(model);
 
             var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
-            
-            if(result.IsLockedOut)
+
+            if (result.IsLockedOut)
             {
                 ModelState.AddModelError("", "Your account has been locked! Contact to admin for help");
                 return View(model);
@@ -53,6 +58,14 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
                 ModelState.AddModelError("", "Invalid credentials");
                 return View(model);
             }
+
+            //var user = await _userManager.FindByEmailAsync(model.Email);
+
+            //if (user != null)
+            //{
+            //    var count = await _shoppingCartService.GetCartCountAsync(user.Id);
+            //    HttpContext.Session.SetInt32(SD.SessionCart, count);
+            //}
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
@@ -127,6 +140,8 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
 
             await _signInManager.SignInAsync(user, isPersistent: false);
 
+            //HttpContext.Session.SetInt32(SD.SessionCart, 0);
+
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
 
@@ -142,6 +157,9 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
+
+            HttpContext.Session.SetInt32(SD.SessionCart, 0);
+
             return RedirectToAction("Login", "Account", new { area = "Identity" });
         }
     }

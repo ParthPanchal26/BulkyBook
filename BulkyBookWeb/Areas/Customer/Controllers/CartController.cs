@@ -25,6 +25,18 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             _orderService = orderService;
         }
 
+        private async Task updateCartSession()
+        {
+            var claimsIdentity = (ClaimsIdentity)User.Identity;
+            var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!string.IsNullOrEmpty(userId))
+            {
+                var count = await _shoppingCartService.GetCartCountAsync(userId);
+                HttpContext.Session.SetInt32(SD.SessionCart, count);
+            }
+        }
+
         public async Task<IActionResult> Index()
         {
             var claimsIdentity = (ClaimsIdentity)User.Identity;
@@ -79,7 +91,7 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             }
 
             shoppingCart.OrderHeader.OrderStatus = SD.StatusApproved;
-            
+
             shoppingCart.OrderHeader.OrderDetails = shoppingCart.ShoppingCartsList.Select(cart => new OrderDetails
             {
                 ProductId = cart.ProductId,
@@ -104,6 +116,9 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             {
                 cart.Count++;
                 await _shoppingCartService.UpdateCartAsync(cart);
+
+                await updateCartSession();
+
                 TempData["success"] = "Cart updated";
             }
 
@@ -117,6 +132,9 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             {
                 cart.Count--;
                 await _shoppingCartService.UpdateCartAsync(cart);
+
+                await updateCartSession();
+
                 TempData["success"] = "Cart updated";
             }
 
@@ -130,6 +148,9 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
             {
                 cart.Count = 0;
                 await _shoppingCartService.UpdateCartAsync(cart);
+
+                await updateCartSession();
+
                 TempData["success"] = "Cart updated";
             }
 
@@ -148,6 +169,9 @@ namespace BulkyBookWeb.Areas.Customer.Controllers
                     else cart.Count = count;
                 }
                 await _shoppingCartService.UpdateCartAsync(cart);
+
+                await updateCartSession();
+
                 TempData["success"] = "Cart updated";
             }
 
