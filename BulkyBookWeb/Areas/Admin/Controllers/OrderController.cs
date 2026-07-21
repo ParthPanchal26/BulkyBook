@@ -54,12 +54,12 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
             orderHeader.City = OrderHeader.City;
             orderHeader.State = OrderHeader.State;
             orderHeader.PostalCode = OrderHeader.PostalCode;
-            
 
-            if(!string.IsNullOrEmpty(orderHeader.Career) && orderHeader.OrderStatus == SD.StatusShipped)
+
+            if (!string.IsNullOrEmpty(orderHeader.Career) && orderHeader.OrderStatus == SD.StatusShipped)
                 orderHeader.Career = OrderHeader.Career;
-            
-            if(!string.IsNullOrEmpty(orderHeader.TrackingNumber) && orderHeader.OrderStatus == SD.StatusShipped)
+
+            if (!string.IsNullOrEmpty(orderHeader.TrackingNumber) && orderHeader.OrderStatus == SD.StatusShipped)
                 orderHeader.TrackingNumber = OrderHeader.TrackingNumber;
 
             await _orderService.UpdateOrderAsync(orderHeader);
@@ -67,7 +67,7 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
             TempData["success"] = "Order details updated successfully";
 
             return RedirectToAction("Details", new { orderId = orderHeader.Id });
-        
+
         }
 
         [HttpPost]
@@ -76,7 +76,7 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
         {
             var orderHeader = await _orderService.GetOrderByIdAsync(OrderHeader.Id);
 
-            if(orderHeader == null)
+            if (orderHeader == null)
             {
                 TempData["error"] = "Order not found";
                 return RedirectToAction("Index");
@@ -91,16 +91,33 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
                     successMessage = "Order processing started";
                     break;
                 case SD.StatusCancelled:
-                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
-                    successMessage = "Order refunded";
-                    break;
+                    //await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
+                    //successMessage = "Order refunded";
+                    //break;
                 case SD.StatusRefunded:
-                    await _orderService.UpdateOrderStatusAsync(OrderHeader.Id, status);
-                    successMessage = "Order Cacnelled";
+                    try
+                    {
+                        bool res = await _orderService.CancelOrderWithRefundAsync(OrderHeader.Id);
+
+                        if (res)
+                        {
+                            successMessage = "Order Cancelled (Payment was processed)";
+                        }
+                        else
+                        {
+                            successMessage = "order cancelled successfully (No payment was processed)";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        TempData["error"] = ex.Message;
+                        return RedirectToAction(nameof(Details), new { orderId = orderHeader.Id });
+                    }
+
                     break;
                 case SD.StatusShipped:
 
-                    if(string.IsNullOrEmpty(OrderHeader.Career) || string.IsNullOrEmpty(OrderHeader.TrackingNumber))
+                    if (string.IsNullOrEmpty(OrderHeader.Career) || string.IsNullOrEmpty(OrderHeader.TrackingNumber))
                     {
                         TempData["error"] = "Please provide both carrer and tracking number";
                         return RedirectToAction("Details", new { orderId = OrderHeader.Id });
@@ -113,7 +130,7 @@ namespace BulkyBookWeb.Areas.Admin.Controllers
                     TempData["error"] = "Invalid status update request";
                     return RedirectToAction("Details", new { orderId = OrderHeader.Id });
             }
-            
+
             TempData["success"] = successMessage;
 
             return RedirectToAction("Details", new { orderId = OrderHeader.Id });

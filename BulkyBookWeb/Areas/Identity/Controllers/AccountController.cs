@@ -84,15 +84,20 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
         public IActionResult Register(string? returnUrl = null)
         {
 
-            var model = new RegisterViewModel
+            var model = new RegisterViewModel();
+
+            if (User.IsInRole(SD.RoleAdmin))
             {
-                RoleList = new List<SelectListItem>
-                {
+                model.RoleList = [
                     new SelectListItem{Text = SD.RoleCustomer, Value = SD.RoleCustomer},
                     new SelectListItem{Text = SD.RoleEmployee, Value = SD.RoleEmployee},
                     new SelectListItem{Text = SD.RoleAdmin, Value = SD.RoleAdmin}
-                }
-            };
+                ];
+            }
+            else
+            {
+                model.RoleList = new List<SelectListItem>();
+            }
 
             ViewData["ReturnUrl"] = returnUrl;
             return View(model);
@@ -103,14 +108,6 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
         [ActionName("Register")]
         public async Task<IActionResult> RegisterPOST(RegisterViewModel model, string? returnUrl = null)
         {
-            if (!await _roleManager.RoleExistsAsync(SD.RoleCustomer))
-                await _roleManager.CreateAsync(new IdentityRole(SD.RoleCustomer));
-
-            if (!await _roleManager.RoleExistsAsync(SD.RoleAdmin))
-                await _roleManager.CreateAsync(new IdentityRole(SD.RoleAdmin));
-
-            if (!await _roleManager.RoleExistsAsync(SD.RoleEmployee))
-                await _roleManager.CreateAsync(new IdentityRole(SD.RoleEmployee));
 
             if (!ModelState.IsValid)
                 return View(model);
@@ -140,17 +137,23 @@ namespace BulkyBookWeb.Areas.Identity.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (string.IsNullOrEmpty(model.Role))
-                await _userManager.AddToRoleAsync(user, SD.RoleCustomer);
-            else
+            if (result.Succeeded && User.IsInRole(SD.RoleAdmin) && !(string.IsNullOrEmpty(model.Role)))
+            {
                 await _userManager.AddToRoleAsync(user, model.Role);
+                TempData["success"] = $"User {user.Name} created successfully with {model.Role} role";
+                return RedirectToAction("Index", "User", new { area = "Admin" });
+            }
+            else
+            {
+                await _userManager.AddToRoleAsync(user, SD.RoleCustomer);
 
-            await _signInManager.SignInAsync(user, isPersistent: false);
+                await _signInManager.SignInAsync(user, isPersistent: false);
 
-            //HttpContext.Session.SetInt32(SD.SessionCart, 0);
+                //HttpContext.Session.SetInt32(SD.SessionCart, 0);
 
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                return Redirect(returnUrl);
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                    return Redirect(returnUrl);
+            }
 
             return RedirectToAction("Index", "Home", new { area = "Customer" });
 

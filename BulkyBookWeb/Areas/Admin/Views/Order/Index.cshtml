@@ -11,6 +11,7 @@
     var processing = inactive;
     var shipped = inactive;
     var cancelled = inactive;
+    var refunded = inactive;
 
     switch (status)
     {
@@ -18,6 +19,7 @@
         case "approved": approved = active; break;
         case "processing": processing = active; break;
         case "shipped": shipped = active; break;
+        case "refunded": refunded = active; break;
         case "cancelled": cancelled = active + " bg-danger"; break;
         default: all = active; break;
     }
@@ -46,6 +48,7 @@
                 <a class="@processing" asp-controller="Order" asp-action="Index" asp-route-status="processing">Processing</a>
                 <a class="@shipped" asp-controller="Order" asp-action="Index" asp-route-status="shipped">Completed</a>
                 <a class="@cancelled" asp-controller="Order" asp-action="Index" asp-route-status="cancelled">Cancelled</a>
+                <a class="@refunded" asp-controller="Order" asp-action="Index" asp-route-status="refunded">Refunded</a>
             </div>
 
         </div>

@@ -19,6 +19,9 @@ $(document).ready(function () {
     else if (url.includes("pending")) {
         loadDataTable("pending");
     }
+    else if (url.includes("refunded")) {
+        loadDataTable("refunded");
+    }
     else {
         loadDataTable("all");
     }
